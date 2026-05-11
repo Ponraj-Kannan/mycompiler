@@ -1,0 +1,168 @@
+/* ─────────────────────────────────────────────────────────────
+   Sidebar.css
+   Collapsible + drag-to-resize sidebar panel
+   ───────────────────────────────────────────────────────────── */
+
+/* ── base ──────────────────────────────────────────────────── */
+.sidebar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--sidebar-bg, #1e1e2e);
+    border-right: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.07));
+    flex-shrink: 0;
+    overflow: hidden;
+
+    /* smooth open/close only — NOT during drag */
+    transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1),
+        min-width 220ms cubic-bezier(0.4, 0, 0.2, 1),
+        max-width 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar--right {
+    border-right: none;
+    border-left: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.07));
+}
+
+/* kill transition during drag so it tracks the pointer instantly */
+.sidebar--dragging {
+    transition: none !important;
+}
+
+/* ── content ───────────────────────────────────────────────── */
+.sidebar__content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scroll-thumb, rgba(255, 255, 255, 0.12)) transparent;
+}
+
+.sidebar__content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar__content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar__content::-webkit-scrollbar-thumb {
+    background: var(--sidebar-scroll-thumb, rgba(255, 255, 255, 0.12));
+    border-radius: 2px;
+}
+
+/* hide content when collapsed so it doesn't bleed out */
+.sidebar--closed .sidebar__content {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 150ms, visibility 150ms;
+}
+
+.sidebar--open .sidebar__content {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 200ms 60ms;
+}
+
+/* ── resize handle ─────────────────────────────────────────── */
+.sidebar__resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: col-resize;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* invisible by default, reveals on hover/drag */
+    background: transparent;
+    transition: background 150ms;
+}
+
+.sidebar__resizer--right {
+    right: 0;
+}
+
+.sidebar__resizer--left {
+    left: 0;
+}
+
+.sidebar__resizer:hover,
+.sidebar--dragging .sidebar__resizer {
+    background: var(--sidebar-resizer-hover, rgba(99, 102, 241, 0.25));
+}
+
+/* the three-dot grip indicator */
+.sidebar__resizer-grip {
+    display: block;
+    width: 2px;
+    height: 32px;
+    border-radius: 1px;
+    background: var(--sidebar-grip, rgba(255, 255, 255, 0.18));
+    box-shadow: -3px 0 0 var(--sidebar-grip, rgba(255, 255, 255, 0.18)),
+        3px 0 0 var(--sidebar-grip, rgba(255, 255, 255, 0.18));
+    opacity: 0;
+    transition: opacity 150ms;
+}
+
+.sidebar__resizer:hover .sidebar__resizer-grip,
+.sidebar--dragging .sidebar__resizer-grip {
+    opacity: 1;
+}
+
+/* ── toggle button ─────────────────────────────────────────── */
+.sidebar__toggle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+
+    /* pill shape */
+    width: 20px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.07));
+    border-radius: 0 8px 8px 0;
+    background: var(--sidebar-toggle-bg, #2a2a3e);
+    color: var(--sidebar-toggle-fg, rgba(255, 255, 255, 0.5));
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: background 150ms, color 150ms, box-shadow 150ms;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar__toggle--left {
+    right: -20px;
+    /* hangs off the right edge */
+    border-radius: 0 8px 8px 0;
+    border-left: none;
+}
+
+.sidebar__toggle--right {
+    left: -20px;
+    /* hangs off the left edge */
+    border-radius: 8px 0 0 8px;
+    border-right: none;
+}
+
+.sidebar__toggle:hover {
+    background: var(--sidebar-toggle-hover-bg, #363650);
+    color: var(--sidebar-toggle-hover-fg, #fff);
+    box-shadow: 2px 0 12px rgba(99, 102, 241, 0.3);
+}
+
+.sidebar__toggle:focus-visible {
+    outline: 2px solid var(--sidebar-accent, #6366f1);
+    outline-offset: 2px;
+}
+
+/* ── closed state: make sliver zero-width cleanly ──────────── */
+.sidebar--closed {
+    border-color: transparent;
+}
