@@ -1,0 +1,12 @@
+{
+  "experimentalServices": {
+    "web": {
+      "entrypoint": "/",
+      "routePrefix": "/"
+    },
+    "api": {
+      "entrypoint": "server/index.js",
+      "routePrefix": "/api"
+    }
+  }
+}
